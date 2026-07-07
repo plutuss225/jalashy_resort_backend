@@ -149,3 +149,42 @@ We look forward to hosting you. 🌴`;
     console.error("Error sending WhatsApp booking confirmation:", error);
   }
 };
+
+// Rate limiter for WhatsApp messages (prevent spamming the same number)
+const messageRateLimitMap = new Map();
+const RATE_LIMIT_DURATION = 60 * 1000; // 1 minute
+
+export const sendThankYouMessage = async (enquiry) => {
+  if (!isConnected || !sock) {
+    console.warn("WhatsApp is not connected. Cannot send thank you message.");
+    return;
+  }
+
+  try {
+    let phone = enquiry.phoneNo.replace(/[^0-9+]/g, "");
+    if (!phone.startsWith("+")) {
+      if (phone.length === 10) phone = "91" + phone;
+    } else {
+      phone = phone.replace("+", "");
+    }
+
+    const now = Date.now();
+    const lastSentTime = messageRateLimitMap.get(phone);
+
+    if (lastSentTime && now - lastSentTime < RATE_LIMIT_DURATION) {
+      console.warn(`Rate limit active: Skipped sending WhatsApp thank you message to ${phone}`);
+      return;
+    }
+
+    messageRateLimitMap.set(phone, now);
+    
+    const jid = `${phone}@s.whatsapp.net`;
+    const message = `Hello ${enquiry.name},\n\nThank you for your enquiry at Jalashy Resort! Our executive will contact you soon.`;
+
+    await sock.sendMessage(jid, { text: message });
+    console.log(`WhatsApp thank you message sent to ${enquiry.name} (${phone})`);
+  } catch (error) {
+    console.error("Error sending WhatsApp thank you message:", error);
+  }
+};
+

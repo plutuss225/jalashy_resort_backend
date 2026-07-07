@@ -1,5 +1,5 @@
 import GuestEnquiry from "../models/GuestEnquiry.js";
-import { sendEnquiryConfirmationSMS } from "../utils/sms.js";
+import { sendThankYouMessage } from "../services/whatsappService.js";
 
 // @desc    Create a new guest enquiry
 // @route   POST /api/enquiries
@@ -40,8 +40,8 @@ export const createEnquiry = async (req, res) => {
 
     const savedEnquiry = await enquiry.save();
     
-    // Trigger Twilio SMS notification asynchronously
-    sendEnquiryConfirmationSMS(savedEnquiry.phoneNo, savedEnquiry.name);
+    // Trigger WhatsApp notification asynchronously
+    sendThankYouMessage(savedEnquiry);
 
     res.status(201).json(savedEnquiry);
   } catch (error) {
@@ -54,7 +54,7 @@ export const createEnquiry = async (req, res) => {
 // @access  Public
 export const getEnquiries = async (req, res) => {
   try {
-    const { status, category, search } = req.query;
+    const { status, category, search, limit = 50, page = 1 } = req.query;
     let query = {};
 
     if (status) {
@@ -72,7 +72,14 @@ export const getEnquiries = async (req, res) => {
       ];
     }
 
-    const enquiries = await GuestEnquiry.find(query).sort({ createdAt: -1 });
+    const limitNum = parseInt(limit, 10);
+    const skipNum = (parseInt(page, 10) - 1) * limitNum;
+
+    const enquiries = await GuestEnquiry.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skipNum)
+      .limit(limitNum);
+      
     res.status(200).json(enquiries);
   } catch (error) {
     res.status(500).json({ message: error.message });
