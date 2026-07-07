@@ -188,3 +188,34 @@ export const sendThankYouMessage = async (enquiry) => {
   }
 };
 
+export const sendAdminEnquiryNotification = async (enquiry) => {
+  if (!isConnected || !sock) {
+    console.warn("WhatsApp is not connected. Cannot send admin notification.");
+    return;
+  }
+
+  try {
+    const adminPhones = ["919518311426", "918149245634"];
+    
+    const checkInDate = new Date(enquiry.checkIn).toLocaleDateString();
+    const checkOutDate = new Date(enquiry.checkOut).toLocaleDateString();
+
+    const message = `🚨 *New Enquiry Received* 🚨
+    
+👤 *Name:* ${enquiry.name}
+📞 *Phone:* ${enquiry.phoneNo}
+🏷️ *Category:* ${enquiry.category}
+📅 *Dates:* ${checkInDate} to ${checkOutDate}
+👥 *Guests:* ${enquiry.guests} Adults, ${enquiry.children} Children
+📝 *Remarks:* ${enquiry.remarks || "None"}`;
+
+    for (const phone of adminPhones) {
+      const jid = `${phone}@s.whatsapp.net`;
+      await sock.sendMessage(jid, { text: message });
+      console.log(`WhatsApp admin notification sent to ${phone}`);
+    }
+  } catch (error) {
+    console.error("Error sending WhatsApp admin notification:", error);
+  }
+};
+
