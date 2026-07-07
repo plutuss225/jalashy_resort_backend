@@ -1,0 +1,8 @@
+{
+  "ignore": [
+    "whatsapp_auth/*",
+    "whatsapp_auth/**/*",
+    "whatsapp_auth",
+    ".git"
+  ]
+}
