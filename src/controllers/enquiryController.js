@@ -1,5 +1,5 @@
 import GuestEnquiry from "../models/GuestEnquiry.js";
-import { sendThankYouMessage, sendAdminEnquiryNotification } from "../services/whatsappService.js";
+import { sendAdminEnquiryNotification } from "../services/whatsappService.js";
 
 // @desc    Create a new guest enquiry
 // @route   POST /api/enquiries
@@ -41,7 +41,6 @@ export const createEnquiry = async (req, res) => {
     const savedEnquiry = await enquiry.save();
     
     // Trigger WhatsApp notification asynchronously
-    sendThankYouMessage(savedEnquiry);
     sendAdminEnquiryNotification(savedEnquiry);
 
     res.status(201).json(savedEnquiry);
