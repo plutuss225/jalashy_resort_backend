@@ -195,7 +195,7 @@ export const sendAdminEnquiryNotification = async (enquiry) => {
   }
 
   try {
-    const adminPhones = ["919518311426", "918149245634"];
+    const adminPhones = ["918149245634"];
     
     const checkInDate = new Date(enquiry.checkIn).toLocaleDateString();
     const checkOutDate = new Date(enquiry.checkOut).toLocaleDateString();
